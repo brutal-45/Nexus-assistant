@@ -1,8 +1,9 @@
 import React from 'react';
 import {render} from '../../../../jest/test-utils';
 import {ChatHeaderTitle} from '../ChatHeaderTitle';
-import {chatSessionStore, modelStore} from '../../../store';
+import {chatSessionStore, modelStore, uiStore} from '../../../store';
 import {runInAction} from 'mobx';
+import {fireEvent} from '@testing-library/react-native';
 import {basicModel, downloadedModel} from '../../../../jest/fixtures/models';
 
 describe('ChatHeaderTitle', () => {
@@ -45,6 +46,23 @@ describe('ChatHeaderTitle', () => {
 
     const {getByText} = render(<ChatHeaderTitle />);
     expect(getByText('basic model')).toBeTruthy();
+  });
+
+  it('opens the model picker when the model chip is tapped', () => {
+    runInAction(() => {
+      modelStore.models = [basicModel];
+      modelStore.setActiveModel(basicModel.id);
+      uiStore.setChatModelPickerVisible(false);
+    });
+
+    const {getByTestId} = render(<ChatHeaderTitle />);
+    fireEvent.press(getByTestId('chat-header-model-chip'));
+
+    expect(uiStore.chatModelPickerVisible).toBe(true);
+
+    runInAction(() => {
+      uiStore.setChatModelPickerVisible(false);
+    });
   });
 
   it('updates when active model changes', () => {

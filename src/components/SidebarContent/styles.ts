@@ -1,8 +1,8 @@
 import {StyleSheet} from 'react-native';
 
-import {MD3Theme} from 'react-native-paper';
+import {Theme} from '../../utils/types';
 
-export const createStyles = (theme: MD3Theme) =>
+export const createStyles = (theme: Theme) =>
   StyleSheet.create({
     sidebarContainer: {
       flex: 1,
@@ -33,6 +33,78 @@ export const createStyles = (theme: MD3Theme) =>
     },
     drawerSection: {
       marginTop: 10,
+    },
+    // Brand + status + primary action at the top of the drawer.
+    drawerHeader: {
+      paddingHorizontal: 14,
+      paddingTop: 10,
+      paddingBottom: 12,
+      gap: 14,
+    },
+    brandRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+    },
+    brandBadge: {
+      width: 34,
+      height: 34,
+      borderRadius: 11,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: theme.colors.primary,
+    },
+    brandTextBlock: {
+      flex: 1,
+    },
+    brandTitle: {
+      fontSize: 16,
+      lineHeight: 20,
+      fontWeight: '700',
+      color: theme.colors.onSurface,
+    },
+    brandSubtitle: {
+      marginTop: 1,
+      fontSize: 11,
+      lineHeight: 15,
+      color: theme.colors.onSurfaceVariant,
+    },
+    offlinePill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 999,
+      backgroundColor: theme.colors.surfaceContainerHigh,
+    },
+    offlineDot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: theme.colors.primary,
+    },
+    offlineText: {
+      fontSize: 10,
+      lineHeight: 14,
+      fontWeight: '600',
+      color: theme.colors.onSurfaceVariant,
+    },
+    newChatButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      height: 42,
+      borderRadius: 12,
+      backgroundColor: theme.colors.primary,
+      overflow: 'hidden',
+    },
+    newChatText: {
+      fontSize: 14,
+      lineHeight: 18,
+      fontWeight: '600',
+      color: theme.colors.onPrimary,
     },
     dateLabel: {
       paddingLeft: 16,

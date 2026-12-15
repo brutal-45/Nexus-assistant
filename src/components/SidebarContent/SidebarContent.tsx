@@ -1,5 +1,11 @@
 import React, {useContext, useEffect, useState} from 'react';
-import {TouchableOpacity, View, Alert, SectionList} from 'react-native';
+import {
+  TouchableOpacity,
+  Pressable,
+  View,
+  Alert,
+  SectionList,
+} from 'react-native';
 import {observer} from 'mobx-react';
 import {Divider, Drawer, Text} from 'react-native-paper';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
@@ -8,7 +14,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
-import {chatSessionStore, SessionMetaData} from '../../store';
+import {chatSessionStore, modelStore, SessionMetaData} from '../../store';
 import {Menu, RenameModal, Checkbox} from '..';
 import {
   BenchmarkIcon,
@@ -21,11 +27,13 @@ import {
   StarIcon,
   TrashIcon,
   AppInfoIcon,
+  PlusIcon,
 } from '../../assets/icons';
 import {L10nContext} from '../../utils';
 import {t} from '../../locales';
 import {ROUTES} from '../../utils/navigationConstants';
 import {exportChatSession} from '../../utils/exportUtils';
+import {withOpacity} from '../../utils/colorUtils';
 
 // Check if app is in debug mode
 const isDebugMode = __DEV__;
@@ -314,6 +322,10 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
 
     // Convert groupedSessions to SectionList format
     // observer() HOC handles MobX reactivity, transformation is cheap
+    // Local binding keeps the drawer header reactive (observer) while giving
+    // the memoized header a plain-value dependency.
+    const activeModelName = modelStore.activeModel?.name;
+
     const sections = Object.entries(chatSessionStore.groupedSessions).map(
       ([dateLabel, sessions]) => ({
         title: dateLabel,
@@ -393,6 +405,14 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
     const handlePressPin = React.useCallback(async (sessionId: string) => {
       await chatSessionStore.togglePinSession(sessionId);
     }, []);
+
+    // One-tap fresh conversation from the drawer — the most common action on
+    // this screen, so it gets a primary button instead of a menu item.
+    const handleNewChat = React.useCallback(() => {
+      chatSessionStore.resetActiveSession();
+      props.navigation.navigate(ROUTES.CHAT);
+      props.navigation.closeDrawer();
+    }, [props.navigation]);
 
     const handlePressExport = React.useCallback(
       async (sessionId: string) => {
@@ -536,6 +556,53 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
     const ListHeaderComponent = React.useMemo(
       () => (
         <View>
+          <View style={styles.drawerHeader}>
+            <View style={styles.brandRow}>
+              <View style={styles.brandBadge}>
+                <ChatIcon
+                  width={18}
+                  height={18}
+                  stroke={theme.colors.onPrimary}
+                />
+              </View>
+              <View style={styles.brandTextBlock}>
+                <Text style={styles.brandTitle}>Nexus</Text>
+                <Text style={styles.brandSubtitle} numberOfLines={1}>
+                  {activeModelName
+                    ? t(l10n.components.sidebarContent.runningModel, {
+                        name: activeModelName,
+                      })
+                    : l10n.components.sidebarContent.noModel}
+                </Text>
+              </View>
+              <View style={styles.offlinePill}>
+                <View style={styles.offlineDot} />
+                <Text style={styles.offlineText}>
+                  {l10n.components.sidebarContent.offline}
+                </Text>
+              </View>
+            </View>
+
+            <Pressable
+              testID="drawer-new-chat"
+              accessibilityRole="button"
+              accessibilityLabel={l10n.components.sidebarContent.newChat}
+              onPress={handleNewChat}
+              android_ripple={{
+                color: withOpacity(theme.colors.onPrimary, 0.18),
+              }}
+              style={styles.newChatButton}>
+              <PlusIcon
+                width={16}
+                height={16}
+                stroke={theme.colors.onPrimary}
+              />
+              <Text style={styles.newChatText}>
+                {l10n.components.sidebarContent.newChat}
+              </Text>
+            </Pressable>
+          </View>
+
           <Drawer.Section showDivider={false}>
             <Drawer.Item
               label={l10n.components.sidebarContent.menuItems.chat}
@@ -609,7 +676,7 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
           <Divider style={styles.divider} />
         </View>
       ),
-      [l10n, theme, styles, props.navigation],
+      [l10n, theme, styles, props.navigation, handleNewChat, activeModelName],
     );
 
     return (

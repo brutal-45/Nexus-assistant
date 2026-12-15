@@ -15,19 +15,22 @@ export const createStyles = ({
       flexDirection: 'column',
     },
     palBtn: {
-      height: 28,
-      width: 28,
+      height: 32,
+      width: 32,
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: 100,
+      overflow: 'hidden',
     },
     plusButton: {
-      height: 28,
-      width: 28,
+      height: 32,
+      width: 32,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 100,
+      borderRadius: 16,
+      backgroundColor: theme.colors.surfaceContainerHigh,
       opacity: 0.9,
+      overflow: 'hidden',
     },
     thinkingToggle: {
       height: 28,
@@ -42,11 +45,12 @@ export const createStyles = ({
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 16,
+      borderRadius: 999,
       borderWidth: 1,
-      paddingHorizontal: 8,
-      paddingVertical: 4,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
       marginLeft: 8,
+      overflow: 'hidden',
     },
     thinkingToggleLeftDisabled: {
       backgroundColor: 'transparent',
@@ -83,22 +87,22 @@ export const createStyles = ({
     inputContainer: {
       flex: 1,
       flexDirection: 'column',
-      borderRadius: 12,
+      borderRadius: 18,
       overflow: 'hidden',
     },
     textInputArea: {
       flex: 1,
-      paddingHorizontal: 24,
-      paddingTop: 20,
-      paddingBottom: 8,
+      paddingHorizontal: 18,
+      paddingTop: 16,
+      paddingBottom: 6,
     },
     controlBar: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: 24,
-      paddingVertical: 10,
-      minHeight: 36,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      minHeight: 40,
     },
     leftControls: {
       flexDirection: 'row',
@@ -137,8 +141,8 @@ export const createStyles = ({
       flex: 1,
       flexDirection: 'row',
       alignItems: 'flex-end',
-      paddingHorizontal: 24,
-      paddingVertical: 20,
+      paddingHorizontal: 18,
+      paddingVertical: 16,
       marginTop: isEditMode ? 28 : 0,
     },
     palNameWrapper: {
@@ -165,7 +169,7 @@ export const createStyles = ({
     // Image preview styles
     imagePreviewContainer: {
       marginVertical: 8,
-      paddingHorizontal: 16,
+      paddingHorizontal: 14,
     },
     imagePreviewContainerEditMode: {
       marginTop: 36, // Account for edit bar height (28px) + extra spacing (8px)

@@ -5,6 +5,7 @@ import {
   View,
   Animated,
   TouchableOpacity,
+  Pressable,
   Alert,
   ScrollView,
   Image,
@@ -33,6 +34,7 @@ import {chatSessionStore, modelStore, palStore, uiStore} from '../../store';
 
 import {MessageType} from '../../utils/types';
 import {L10nContext, UserContext} from '../../utils';
+import {withOpacity} from '../../utils/colorUtils';
 import {t} from '../../locales';
 
 import {SendButton, StopButton, Menu, VoiceChip} from '..';
@@ -498,16 +500,21 @@ export const ChatInput = observer(
                   onDismiss={() => setShowImageUploadMenu(false)}
                   anchorPosition="top"
                   anchor={
-                    <TouchableOpacity
+                    <Pressable
                       style={styles.plusButton}
                       disabled={!isPlusButtonEnabled}
                       onPress={
                         isPlusButtonEnabled ? handlePlusButtonPress : () => {}
                       }
+                      android_ripple={{
+                        color: withOpacity(theme.colors.primary, 0.12),
+                        borderless: true,
+                        radius: 18,
+                      }}
                       accessibilityLabel="Add image"
                       accessibilityRole="button">
                       <PlusIcon width={20} height={20} stroke={plusColor} />
-                    </TouchableOpacity>
+                    </Pressable>
                   }>
                   <Menu.Item
                     label={l10n.camera?.takePhoto || 'Camera'}
@@ -524,7 +531,7 @@ export const ChatInput = observer(
 
               {/* Pal Selector */}
               <View style={styles.palSelector}>
-                <TouchableOpacity
+                <Pressable
                   style={[
                     styles.palBtn,
                     {
@@ -538,6 +545,11 @@ export const ChatInput = observer(
                     },
                   ]}
                   onPress={onPalBtnPress}
+                  android_ripple={{
+                    color: withOpacity(theme.colors.primary, 0.16),
+                    borderless: true,
+                    radius: 18,
+                  }}
                   accessibilityLabel="Select Pal"
                   accessibilityRole="button">
                   <Animated.View
@@ -546,7 +558,7 @@ export const ChatInput = observer(
                     }}>
                     <ChevronUpIcon stroke={inputBackgroundColor} />
                   </Animated.View>
-                </TouchableOpacity>
+                </Pressable>
 
                 {/* Pal Name Display */}
                 {currentActivePal?.name && hasActiveModel && (
