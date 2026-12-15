@@ -626,7 +626,18 @@
       "activateModelButton": "Select Model",
       "loading": "Loading...",
       "gettingReadyTitle": "{{name}} is getting ready",
-      "gettingReadyDescription": "We’ll let you know the moment your pal can chat. Tap the banner up top to see how it’s going."
+      "gettingReadyDescription": "We’ll let you know the moment your pal can chat. Tap the banner up top to see how it’s going.",
+      "welcomeTitle": "Start a private chat",
+      "welcomeOnDevice": "Runs on this device · {{name}}",
+      "welcomeNoModel": "Pick a model to get started",
+      "starterHint": "Tap a starter to fill the message box, then make it yours.",
+      "openModels": "Open Models",
+      "starters": {
+        "summarize": "Summarize",
+        "explainCode": "Explain code",
+        "translate": "Translate",
+        "writeEmail": "Write email"
+      }
     },
     "chatInput": {
       "inputPlaceholder": "Message",
@@ -730,7 +741,9 @@
       "inheritedSettingsFor": "Inherited settings for {{palName}}"
     },
     "chatHeaderTitle": {
-      "defaultTitle": "Chat"
+      "defaultTitle": "Chat",
+      "selectModel": "Choose a model",
+      "switchModel": "Switch model"
     },
     "fileMessage": {
       "fileButtonAccessibilityLabel": "File"
@@ -987,6 +1000,10 @@
       }
     },
     "sidebarContent": {
+      "newChat": "New chat",
+      "offline": "Offline",
+      "runningModel": "Running {{name}}",
+      "noModel": "No model loaded",
       "menuItems": {
         "chat": "Chat",
         "models": "Models",

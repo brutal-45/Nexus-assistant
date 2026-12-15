@@ -49,6 +49,12 @@ export const mockUiStore = {
   completeOnboarding: jest.fn(),
   resetOnboarding: jest.fn(),
   replayOnboarding: jest.fn(),
+  chatSearchVisible: false,
+  setChatSearchVisible: jest.fn(),
+  chatModelPickerVisible: false,
+  setChatModelPickerVisible: jest.fn((value: boolean) => {
+    mockUiStore.chatModelPickerVisible = value;
+  }),
   dismissedDownloadIds: [] as string[],
   isDownloadBannerDismissed: jest.fn(() => false),
   dismissDownloadBanner: jest.fn(),

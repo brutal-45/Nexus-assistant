@@ -580,6 +580,17 @@ export const ChatView = observer(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchVisible, activeSearchId]);
 
+    // The chat header's model chip sets a transient UIStore flag instead of
+    // reaching into this component. Consume it once, then reset it so the
+    // sheet's visibility stays owned by this screen.
+    const modelPickerRequested = uiStore.chatModelPickerVisible;
+    React.useEffect(() => {
+      if (modelPickerRequested) {
+        setIsPickerVisible(true);
+        uiStore.setChatModelPickerVisible(false);
+      }
+    }, [modelPickerRequested]);
+
     // ============ MESSAGE INPUT HANDLERS ============
     const wrappedOnSendPress = React.useCallback(
       async (message: MessageType.PartialText) => {
@@ -1075,6 +1086,11 @@ export const ChatView = observer(
           <ChatEmptyPlaceholder
             bottomComponentHeight={bottomComponentHeight}
             onSelectModel={() => setIsPickerVisible(true)}
+            onStarterPress={
+              activePal?.greeting?.suggestedPrompts?.length
+                ? undefined // the pal's own prompts float above the input
+                : template => setInputText(template)
+            }
           />
         </>
       );

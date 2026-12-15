@@ -56,6 +56,8 @@ export const createStyles = ({theme}: {theme: Theme}) =>
     inputContainer: {
       borderTopLeftRadius: theme.borders.inputBorderRadius,
       borderTopRightRadius: theme.borders.inputBorderRadius,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.colors.outlineVariant,
       position: 'absolute',
       zIndex: 10,
       left: 0,

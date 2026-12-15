@@ -5,18 +5,29 @@ import {observer} from 'mobx-react';
 
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
+import {StarterGrid} from './Starters';
 import {modelStore, palStore} from '../../store';
 import {useNavigation} from '@react-navigation/native';
 import {NavigationProp} from '@react-navigation/native';
 import {L10nContext} from '../../utils';
+import {t} from '../../locales';
 
 interface ChatEmptyPlaceholderProps {
   onSelectModel: () => void;
   bottomComponentHeight: number;
+  /**
+   * Called with a prompt template when the user taps one of the welcome
+   * starters. ChatView writes it into the composer (never auto-sends).
+   */
+  onStarterPress?: (template: string) => void;
 }
 
 export const ChatEmptyPlaceholder = observer(
-  ({onSelectModel, bottomComponentHeight}: ChatEmptyPlaceholderProps) => {
+  ({
+    onSelectModel,
+    bottomComponentHeight,
+    onStarterPress,
+  }: ChatEmptyPlaceholderProps) => {
     const theme = useTheme();
     const navigation = useNavigation<NavigationProp<any>>();
     const l10n = useContext(L10nContext);
@@ -79,8 +90,62 @@ export const ChatEmptyPlaceholder = observer(
     const {title, description, buttonText, onPress} = getContent();
 
     if (hasActiveModel) {
-      return <View />;
+      const activeModel = modelStore.activeModel;
+      const modelReady = !!modelStore.engine && !modelStore.isContextLoading;
+      const subtitle = activeModel?.name
+        ? t(
+            l10n.components.chatEmptyPlaceholder.welcomeOnDevice ??
+              'Runs on this device · {{name}}',
+            {name: activeModel.name},
+          )
+        : (l10n.components.chatEmptyPlaceholder.welcomeNoModel ??
+          'Pick a model to get started');
+
+      return (
+        <View
+          testID="chat-welcome"
+          style={[
+            styles.welcome,
+            {marginBottom: bottomComponentHeight + (modelReady ? 32 : 72)},
+          ]}>
+          <Image
+            source={require('../../assets/pocketpal-dark-v2.png')}
+            style={styles.welcomeLogo}
+            resizeMode="contain"
+          />
+          <Text style={styles.welcomeTitle}>
+            {l10n.components.chatEmptyPlaceholder.welcomeTitle ??
+              'Start a private chat'}
+          </Text>
+          <Text style={styles.welcomeSubtitle}>{subtitle}</Text>
+
+          {modelReady && onStarterPress ? (
+            <View style={styles.starterBlock}>
+              <StarterGrid onSelect={onStarterPress} />
+              <Text style={styles.starterHint}>
+                {l10n.components.chatEmptyPlaceholder.starterHint ??
+                  'Tap a starter to fill the message box, then make it yours.'}
+              </Text>
+            </View>
+          ) : null}
+
+          {!modelReady ? (
+            <Button
+              mode="outlined"
+              style={styles.welcomeButton}
+              loading={modelStore.isContextLoading}
+              disabled={modelStore.isContextLoading}
+              onPress={() => navigation.navigate('Models')}>
+              {modelStore.isContextLoading
+                ? l10n.components.chatEmptyPlaceholder.loading
+                : (l10n.components.chatEmptyPlaceholder.openModels ??
+                  'Open Models')}
+            </Button>
+          ) : null}
+        </View>
+      );
     }
+
     return (
       <View
         style={[styles.container, {marginBottom: bottomComponentHeight + 100}]}>

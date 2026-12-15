@@ -16,4 +16,11 @@
 - **RAM-Aware Smart Model Catalog**: Automatically detects device RAM (3 GB to 12 GB+) and recommends 21 curated models from Nexus 1.0 Nano (230 MB) to Nexus 3.5 Reasoner (DeepSeek R1 Distill Qwen 7B), Nexus 3.4 Coder (Qwen2.5 Coder 7B), and Nexus 3.3 Max (Llama 3.1 8B).
 - **Multimodal Vision & Offline Voice**: Supports local Vision-Language Models (VLMs) with camera/image input alongside offline speech-to-text and text-to-speech.
 - **Advanced Inference Controls**: Speculative decoding, KV-cache & context tuning, Hugging Face GGUF hub search, customizable AI Pals, and built-in hardware token/second benchmarking.
-- **Application Identifiers**: Display name `Nexus`, Android `applicationId` & iOS bundle ID `com.nexusai.nexus`, deep-link scheme `nexus://`, current version `1.18.5`.
+- **Application Identifiers**: Display name `Nexus`, Android `applicationId` & iOS bundle ID `com.nexusai.nexus`, deep-link scheme `nexus://`, current version `1.18.6`.
+
+## Download Page Features (https://brutal-45.github.io/Nexus-assistant/)
+
+- Download-first landing page with OS detection (Android APK, iOS IPA), live latest-release lookup from the GitHub API, and graceful offline fallbacks.
+- Interactive RAM recommender (3-16 GB) that maps device memory to the best Nexus model, with optional coding / reasoning / vision preferences.
+- Searchable, filterable catalog of all 21 Nexus models with size, quantization and minimum RAM.
+- Real Android app screenshots, light/dark themes, copyable install commands, FAQ accordion, privacy comparison and a service worker for offline viewing.

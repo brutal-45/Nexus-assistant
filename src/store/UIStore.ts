@@ -82,6 +82,11 @@ export class UIStore {
   // In-chat search bar visibility. Transient (per-session, not persisted).
   chatSearchVisible: boolean = false;
 
+  // Set by the chat header's model chip to ask ChatView to open the
+  // pal/model picker. Transient: ChatView resets it as soon as the sheet
+  // is open, so the flag never outlives a render cycle.
+  chatModelPickerVisible: boolean = false;
+
   // Show per-message timestamps under chat bubbles. Persisted.
   showMessageTimestamps: boolean = false;
 
@@ -187,6 +192,12 @@ export class UIStore {
   setChatSearchVisible(value: boolean) {
     runInAction(() => {
       this.chatSearchVisible = value;
+    });
+  }
+
+  setChatModelPickerVisible(value: boolean) {
+    runInAction(() => {
+      this.chatModelPickerVisible = value;
     });
   }
 
