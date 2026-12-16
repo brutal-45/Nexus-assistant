@@ -43,7 +43,7 @@ Unlike mobile AI apps that act as thin wrappers around paid cloud APIs, **Nexus 
 | Official Project Site | [`brutal-45.github.io/Nexus-assistant`](https://brutal-45.github.io/Nexus-assistant/) |
 | Android `applicationId` & iOS Bundle ID | `com.nexusai.nexus` |
 | Deep-Link Scheme | `nexus://` |
-| Current Version | `1.18.5` (build `10`) |
+| Current Version | `1.18.6` (build `10`) |
 | License | [MIT License](LICENSE) — Copyright (c) 2026 Viraj Jadhav |
 
 ## Download & Quick Start
