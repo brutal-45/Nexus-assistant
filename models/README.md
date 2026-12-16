@@ -37,16 +37,34 @@ Naming/versioning lives in `src/store/bundledDeviceRules/rules.<platform>.json`
 open models so the catalog works out of the box; swap any `hf_repo`/`hf_filename`
 to serve your own weights.
 
-## Publishing a model version to GitHub Releases
+## Publishing to GitHub Releases (Actions -> Model Release)
 
-1. Add quantized files here, named like the app expects:
+The `Model Release` workflow publishes **catalog-only releases** and, when model
+files are present, **model packs**.
+
+### Catalog release (no weights in git)
+
+1. Bump `catalog_version` in `catalog.json` when the lineup changes.
+2. **Actions -> Model Release -> Run workflow**, enter a catalog tag such as
+   `models-catalog-v1.0` (title defaults to "Nexus Model Catalog").
+3. The release always attaches `catalog.json` + this README:
+   ```
+   https://github.com/<your-org>/<your-repo>/releases/download/models-catalog-v1.0/catalog.json
+   ```
+   Weights stay on the upstream Hugging Face repos listed in the catalog, so the
+   app downloads them on demand and the release stays a few kB.
+
+### Model pack (weights as release assets)
+
+1. Add quantized files here, named like the app expects (Git LFS recommended):
    ```
    models/nexus-1.1-q4_k_m.gguf
    models/nexus-2.0-q4_0.gguf
    ```
-2. Go to **Actions -> Model Release -> Run workflow**, enter version
-   `models-v1.0` (and optional title / pre-release flag).
-3. The workflow validates sizes (max 2 GiB per asset) and publishes:
+2. **Actions -> Model Release -> Run workflow**, enter a pack tag such as
+   `models-v1.0`.
+3. The workflow validates sizes (max 2 GiB per asset), attaches the files plus the
+   catalog, and publishes:
    ```
    https://github.com/<your-org>/<your-repo>/releases/download/models-v1.0/nexus-1.1-q4_k_m.gguf
    ```

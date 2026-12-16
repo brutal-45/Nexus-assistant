@@ -1,14 +1,20 @@
-name: Model Release (publish GGUF models to GitHub Releases)
+name: Model Release (catalog + GGUF assets)
 
-# Publishes model files from the models/ directory as versioned GitHub
-# Release assets, e.g.:
+# Publishes the model catalog — and any model files present in models/ — as a
+# versioned GitHub Release, e.g.:
+#   https://github.com/<org>/<repo>/releases/download/models-catalog-v1.0/catalog.json
 #   https://github.com/<org>/<repo>/releases/download/models-v1.0/nexus-1.1-q4_k_m.gguf
 #
+# Always attached: models/catalog.json + models/README.md (the lineup the app
+# ships with). Model weights are downloaded by the app from the upstream
+# Hugging Face repos listed in the catalog, so this release stays lightweight.
+#
 # Usage:
-#   1. Commit your .gguf/.litertlm/.task files into models/ (use Git LFS for
-#      files >100 MB — checkout below fetches LFS objects automatically).
-#   2. Actions -> "Model Release" -> Run workflow -> enter a version
-#      (e.g. models-v1.0).
+#   Actions -> "Model Release" -> Run workflow -> enter a version.
+#   * Catalog-only release:  models-catalog-v1.0
+#   * Model pack with weights: commit .gguf/.litertlm/.task files into models/
+#     (use Git LFS for files >100 MB — checkout below fetches LFS objects),
+#     then run with a tag like models-v1.0.
 #
 # Limits: GitHub Release assets are capped at 2 GiB per file. Recommended
 # single-file quant: Q4_K_M. Split archives are not resumable in-app, so
@@ -18,13 +24,13 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release tag, e.g. models-v1.0'
+        description: 'Release tag, e.g. models-catalog-v1.0 or models-v1.0'
         required: true
-        default: 'models-v1.0'
+        default: 'models-catalog-v1.0'
       title:
         description: 'Release title'
         required: false
-        default: 'Nexus Model Pack'
+        default: 'Nexus Model Catalog'
       prerelease:
         description: 'Mark as pre-release'
         required: false
@@ -45,22 +51,30 @@ jobs:
         with:
           lfs: true
 
-      - name: Collect model files
+      - name: Stage catalog + model files
         id: collect
         run: |
           set -euo pipefail
           mkdir -p assets_out
           shopt -s nullglob
+
+          # Model weights are optional: the catalog alone is a valid release.
           files=(models/*.gguf models/*.litertlm models/*.task)
-          if [ "${#files[@]}" -eq 0 ]; then
-            echo "::error::No model files found in models/ (.gguf/.litertlm/.task). Add files first."
-            exit 1
-          fi
           for f in "${files[@]}"; do
             cp "$f" assets_out/
-            echo "staged: $(basename "$f") ($(du -h "$f" | cut -f1))"
           done
-          # Enforce GitHub's 2 GiB per-asset cap
+
+          # The catalog is always included so each release documents the lineup.
+          for doc in models/catalog.json models/README.md; do
+            if [ -f "$doc" ]; then
+              cp "$doc" assets_out/
+            else
+              echo "::error::Missing $doc — cannot publish the model catalog."
+              exit 1
+            fi
+          done
+
+          # Enforce GitHub's 2 GiB per-asset cap (catalog files are tiny).
           too_big=$(find assets_out -type f -size +2G | wc -l)
           if [ "$too_big" -gt 0 ]; then
             echo "::error::Files exceed the 2 GiB GitHub asset limit — re-quantize smaller."
@@ -68,22 +82,46 @@ jobs:
             exit 1
           fi
 
-      - name: Publish model release
+          catalog_version=$(python3 -c "import json;print(json.load(open('models/catalog.json')).get('catalog_version','unknown'))")
+          model_count=$(python3 -c "import json;print(len(json.load(open('models/catalog.json')).get('models',[])))")
+          echo "catalog_version=${catalog_version}" >> "$GITHUB_OUTPUT"
+          echo "model_count=${model_count}" >> "$GITHUB_OUTPUT"
+          echo "weights_count=${#files[@]}" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Staged assets"
+            echo ""
+            echo "| Asset | Size |"
+            echo "|---|---|"
+            for f in assets_out/*; do
+              echo "| \`$(basename "$f")\` | $(du -h "$f" | cut -f1) |"
+            done
+            echo ""
+            echo "Catalog version: \`${catalog_version}\` · ${model_count} models · ${#files[@]} weight file(s)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.version }}
           name: ${{ inputs.title }} ${{ inputs.version }}
           body: |
-            ## Nexus Model Pack ${{ inputs.version }}
+            ## Nexus Model Catalog ${{ inputs.version }}
 
-            Download a `.gguf` asset below, then in the **Nexus app**:
-            Models tab -> ⋯ -> add via Hugging Face search using the direct
-            URL, or sideload the file (Android: copy to
-            `Android/data/<package>/files/`, iOS: iTunes file sharing) —
-            or simply let the app download it in-app.
+            `catalog.json` (catalog version `${{ steps.collect.outputs.catalog_version }}`)
+            lists the ${{ steps.collect.outputs.model_count }} on-device models shipped
+            by Nexus Assistant: display name, architecture, quant, size, RAM tiers,
+            capabilities and the upstream `hfRepo` / `hfFilename` each one streams from.
 
-            All models are quantized (Q4_K_M unless noted) for on-device
-            inference. See models/README.md for the Nexus lineup table.
+            **How to use it in the app:** the catalog is bundled with the app and models
+            are downloaded on demand from the upstream Hugging Face repos it references —
+            Models tab -> pick a model -> Download. `README.md` documents the in-app
+            naming and how to build/quantize your own GGUF (`llama.cpp`).
+
+            Weights are hosted upstream, so this release stays lightweight.
+            See `models/README.md` for the full lineup table.
+
+            ${{ steps.collect.outputs.weights_count != '0' && 'Model pack assets are attached below.' || 'No `.gguf` assets are attached to this tag — it is a catalog-only release.' }}
           draft: false
           prerelease: ${{ inputs.prerelease == 'true' }}
           overwrite_files: true
