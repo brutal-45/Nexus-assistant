@@ -187,6 +187,14 @@ describe('fetchLatestRelease', () => {
     await expect(fetchLatestRelease()).resolves.toBeNull();
   });
 
+  it('ignores non-app tags such as model-pack releases', async () => {
+    mockFetchRelease(releasePayload('models-catalog-v1.0'));
+    await expect(fetchLatestRelease()).resolves.toBeNull();
+
+    mockFetchRelease(releasePayload('models-v1.0'));
+    await expect(fetchLatestRelease()).resolves.toBeNull();
+  });
+
   it('returns null on non-OK responses', async () => {
     mockFetchRelease({ok: false, json: async () => ({})});
     await expect(fetchLatestRelease()).resolves.toBeNull();

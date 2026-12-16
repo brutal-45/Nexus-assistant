@@ -130,6 +130,9 @@ jobs:
             ${{ steps.collect.outputs.weights_count != '0' && 'Model pack assets are attached below.' || 'No `.gguf` assets are attached to this tag — it is a catalog-only release.' }}
           draft: false
           prerelease: ${{ inputs.prerelease == 'true' }}
+          # Model/catalog tags must never displace app releases: /releases/latest
+          # drives the in-app updater and the website download button.
+          make_latest: false
           overwrite_files: true
           fail_on_unmatched_files: true
           files: assets_out/*

@@ -184,8 +184,16 @@ export const fetchLatestRelease = async (): Promise<LatestRelease | null> => {
         ? data.html_url
         : LATEST_RELEASE_PAGE_URL;
 
+    const version = tag.replace(/^[vV]/, '');
+    // Model-pack releases (models-v1.0, models-catalog-v1.0) live in the same
+    // repo and can transiently become "latest"; only dotted app versions are
+    // valid update candidates.
+    if (!/^\d+(\.\d+)+/.test(version)) {
+      return null;
+    }
+
     const latest: LatestRelease = {
-      version: tag.replace(/^[vV]/, ''),
+      version,
       downloadUrl: pickAssetUrl(data?.assets, releasePageUrl),
       releasePageUrl,
     };
